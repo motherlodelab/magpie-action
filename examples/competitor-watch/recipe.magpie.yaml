@@ -1,0 +1,10 @@
+version: 1
+kind: watch
+name: competitor-watch
+description: Single-shot scheduled watch of a competitor page for word-diff alerts (zero LLM)
+vars:
+  TARGET_URL: https://competitor.example.com/pricing
+url: ${TARGET_URL}
+every: 24h
+once: true
+render: static

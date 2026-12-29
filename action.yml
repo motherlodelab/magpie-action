@@ -1,0 +1,67 @@
+name: 'Magpie Action'
+description: 'Run Magpie recipes, crawls, and watches in CI with SHA256-verified binaries and diff reporting'
+author: 'Motherlode Lab'
+
+branding:
+  icon: 'globe'
+  color: 'blue'
+
+inputs:
+  version:
+    description: 'Magpie release version to install (e.g. v0.5.0)'
+    required: false
+    default: 'v0.5.0'
+  recipe:
+    description: 'Path to a .magpie.yaml recipe file to run with `magpie run`'
+    required: false
+    default: ''
+  command:
+    description: 'Alternative raw Magpie CLI command (e.g. `watch --once --every 1h https://example.com`)'
+    required: false
+    default: ''
+  vars:
+    description: 'Multiline key=val overrides passed as `--var key=val`'
+    required: false
+    default: ''
+  artifact-name:
+    description: 'GitHub Actions artifact name when uploading output'
+    required: false
+    default: 'magpie-output'
+  artifact-path:
+    description: 'Optional path to output file or directory for record counting, diff detection, and artifact upload'
+    required: false
+    default: ''
+  open-issue-on-diff:
+    description: 'Open or update an idempotent GitHub Issue when changes are detected (`true` or `false`)'
+    required: false
+    default: 'false'
+  issue-labels:
+    description: 'Comma-separated labels applied to diff issues'
+    required: false
+    default: 'magpie-diff'
+  create-pr-on-diff:
+    description: 'Create or update a GitHub Pull Request when changes are detected (`true` or `false`)'
+    required: false
+    default: 'false'
+  pr-branch:
+    description: 'Head branch name used when creating or updating a diff pull request'
+    required: false
+    default: 'magpie/diff-update'
+  github-token:
+    description: 'GitHub token used for issue/PR creation and release downloads'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  changed:
+    description: 'Whether changes were detected (`true` or `false`)'
+  exit-code:
+    description: 'Exit code returned by the Magpie binary'
+  artifact-path:
+    description: 'Resolved artifact path, if provided'
+  records-count:
+    description: 'Number of records parsed from artifact-path (0 if absent)'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

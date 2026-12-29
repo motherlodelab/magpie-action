@@ -1,0 +1,10 @@
+version: 1
+kind: scrape
+name: hermetic-fixture
+description: Local file:// smoke fixture (requires MAGPIE_ALLOW_FILE=1)
+vars:
+  URL: file:///tmp/page.html
+  OUT: fixture-output.json
+url: ${URL}
+page_format: json
+out: ${OUT}

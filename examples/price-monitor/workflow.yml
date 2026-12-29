@@ -1,0 +1,38 @@
+name: Price Monitor
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  monitor-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Crawl current product prices
+        id: crawl
+        uses: motherlodelab/magpie-action@v1
+        with:
+          version: v0.5.0
+          recipe: examples/price-monitor/recipe.magpie.yaml
+          vars: |
+            STORE_URL=https://shop.example.com/products
+            OUT=prices-current.jsonl
+          artifact-name: price-snapshot
+          artifact-path: prices-current.jsonl
+
+      - name: Diff against baseline and open issue on price change
+        if: hashFiles('data/prices-baseline.jsonl') != ''
+        uses: motherlodelab/magpie-action@v1
+        with:
+          version: v0.5.0
+          command: diff --records --key url data/prices-baseline.jsonl prices-current.jsonl
+          open-issue-on-diff: 'true'
+          issue-labels: 'magpie-diff,price-alert'
+          github-token: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,39 @@
+name: Competitor Watch
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  watch-competitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore Magpie watch snapshot cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/magpie
+          key: magpie-watch-competitor-${{ github.run_id }}
+          restore-keys: |
+            magpie-watch-competitor-
+
+      - name: Watch competitor pricing page and open/update PR on diff
+        id: watch
+        uses: motherlodelab/magpie-action@v1
+        with:
+          version: v0.5.0
+          recipe: examples/competitor-watch/recipe.magpie.yaml
+          vars: |
+            TARGET_URL=https://competitor.example.com/pricing
+          create-pr-on-diff: 'true'
+          pr-branch: magpie/competitor-watch
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Report watch result
+        run: echo "Changed=${{ steps.watch.outputs.changed }} ExitCode=${{ steps.watch.outputs.exit-code }}"

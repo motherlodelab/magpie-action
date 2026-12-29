@@ -1,0 +1,14 @@
+version: 1
+kind: crawl
+name: price-monitor
+description: Crawl product pages using the built-in ecommerce_product vertical and emit JSONL for record diffing
+vars:
+  STORE_URL: https://shop.example.com/products
+  OUT: prices-current.jsonl
+url: ${STORE_URL}
+schema: ./schema.json
+vertical: ecommerce_product
+format: jsonl
+max_pages: 50
+max_depth: 2
+out: ${OUT}

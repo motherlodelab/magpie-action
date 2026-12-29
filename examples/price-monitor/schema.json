@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProductPrice",
+  "type": "object",
+  "properties": {
+    "title": { "type": "string" },
+    "price": { "type": "number" },
+    "currency": { "type": "string" },
+    "availability": { "type": "string" }
+  },
+  "required": ["title", "price"]
+}

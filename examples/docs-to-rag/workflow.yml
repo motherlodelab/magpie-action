@@ -1,0 +1,37 @@
+name: Docs to RAG Corpus
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      docs_url:
+        description: 'Documentation site root URL'
+        required: false
+        default: 'https://docs.example.com'
+
+permissions:
+  contents: read
+
+jobs:
+  build-rag-corpus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Crawl documentation into chunked JSONL
+        id: crawl
+        uses: motherlodelab/magpie-action@v1
+        with:
+          version: v0.5.0
+          recipe: examples/docs-to-rag/recipe.magpie.yaml
+          vars: |
+            DOCS_URL=${{ inputs.docs_url || 'https://docs.example.com' }}
+            OUT=rag-corpus.jsonl
+          artifact-name: rag-corpus
+          artifact-path: rag-corpus.jsonl
+
+      - name: Print summary
+        run: |
+          echo "Records written: ${{ steps.crawl.outputs.records-count }}"
+          echo "Artifact path: ${{ steps.crawl.outputs.artifact-path }}"
