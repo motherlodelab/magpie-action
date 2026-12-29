@@ -479,7 +479,6 @@ describe('real magpie binary integration (hermetic file:// fixture & template --
     }
 
     const coreCandidates = [
-      resolve(repoRoot, '../lanes/h3-core-merge/magpie'),
       resolve(repoRoot, '../magpie'),
     ];
     for (const candidate of coreCandidates) {
