@@ -31,6 +31,20 @@ jobs:
           pnpm run typecheck
           pnpm run build
 
+      - name: Install Magpie v0.8.0 binary for unit integration tests (SHA256 verified)
+        run: |
+          VERSION="0.8.0"
+          ASSET="magpie_${VERSION}_linux_amd64.tar.gz"
+          BASE_URL="https://github.com/motherlodelab/magpie/releases/download/v${VERSION}"
+          mkdir -p /tmp/magpie-ci
+          curl -fsSL -o "/tmp/${ASSET}" "${BASE_URL}/${ASSET}"
+          curl -fsSL -o "/tmp/SHA256SUMS" "${BASE_URL}/SHA256SUMS"
+          (cd /tmp && grep "  ${ASSET}$" SHA256SUMS | sha256sum -c -)
+          tar -xzf "/tmp/${ASSET}" -C /tmp/magpie-ci magpie
+          chmod +x /tmp/magpie-ci/magpie
+          echo "MAGPIE_BIN=/tmp/magpie-ci/magpie" >> "$GITHUB_ENV"
+          /tmp/magpie-ci/magpie --version
+
       - name: Run unit tests
         run: pnpm test
 
