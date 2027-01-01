@@ -8,9 +8,9 @@ branding:
 
 inputs:
   version:
-    description: 'Magpie release version to install (e.g. v0.5.0)'
+    description: 'Magpie release version to install (e.g. v0.8.0)'
     required: false
-    default: 'v0.5.0'
+    default: 'v0.8.0'
   recipe:
     description: 'Path to a .magpie.yaml recipe file to run with `magpie run`'
     required: false

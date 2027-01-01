@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { installMagpie, parseSha256Sums, resolveAssetName } from '../src/installer.js';
 
@@ -80,6 +81,14 @@ describe('resolveAssetName', () => {
       expect(asset.versionNoV).toBe('0.5.0');
     },
   );
+
+  it('resolves v0.8.0 linux/x64 to magpie_0.8.0_linux_amd64.tar.gz', () => {
+    const asset = resolveAssetName('v0.8.0', 'linux', 'x64');
+    expect(asset.filename).toBe('magpie_0.8.0_linux_amd64.tar.gz');
+    expect(asset.archiveType).toBe('tar.gz');
+    expect(asset.tag).toBe('v0.8.0');
+    expect(asset.versionNoV).toBe('0.8.0');
+  });
 
   it('rejects unsupported platform or architecture', () => {
     expect(() => resolveAssetName('v0.5.0', 'freebsd', 'x64')).toThrow(/unsupported/i);
@@ -223,5 +232,28 @@ describe('installMagpie', () => {
     });
     expect(cachedBinPath).toBe(binPath);
     expect(server.requests).toHaveLength(2);
+  });
+});
+
+describe('action metadata & license hygiene', () => {
+  const repoRoot = resolve(import.meta.dirname, '..');
+
+  it('defaults action.yml inputs.version.default to v0.8.0 matching src/index.ts fallback', async () => {
+    const actionYml = await readFile(join(repoRoot, 'action.yml'), 'utf8');
+    const versionBlock = /version:\s*\n(?:\s+.*\n)*?\s+default:\s*'([^']+)'/.exec(actionYml);
+    expect(versionBlock?.[1]).toBe('v0.8.0');
+
+    const indexTs = await readFile(join(repoRoot, 'src/index.ts'), 'utf8');
+    const fallbackMatch = /core\.getInput\('version'\)\.trim\(\)\s*\|\|\s*'([^']+)'/.exec(indexTs);
+    expect(fallbackMatch?.[1]).toBe('v0.8.0');
+    expect(fallbackMatch?.[1]).toBe(versionBlock?.[1]);
+  });
+
+  it('ships AGPL-3.0-or-later LICENSE beginning with GNU AFFERO GENERAL PUBLIC LICENSE', async () => {
+    const licensePath = join(repoRoot, 'LICENSE');
+    expect(existsSync(licensePath), 'LICENSE file must exist at repo root').toBe(true);
+    const text = await readFile(licensePath, 'utf8');
+    expect(text.trimStart().startsWith('GNU AFFERO GENERAL PUBLIC LICENSE')).toBe(true);
+    expect(text).toContain('Version 3, 19 November 2007');
   });
 });

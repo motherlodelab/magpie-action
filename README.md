@@ -9,7 +9,7 @@ Official GitHub Action for [Magpie](https://github.com/motherlodelab/magpie) —
   id: scrape
   uses: motherlodelab/magpie-action@v1
   with:
-    version: v0.5.0
+    version: v0.8.0
     recipe: examples/docs-to-rag/recipe.magpie.yaml
     vars: |
       DOCS_URL=https://docs.example.com
@@ -22,7 +22,7 @@ Official GitHub Action for [Magpie](https://github.com/motherlodelab/magpie) —
 
 | Input | Default | Description |
 | --- | --- | --- |
-| `version` | `v0.5.0` | Magpie release tag to download (`SHA256SUMS`-verified before extraction). |
+| `version` | `v0.8.0` | Magpie release tag to download (`SHA256SUMS`-verified before extraction). |
 | `recipe` | `''` | Path to a `.magpie.yaml` recipe file executed via `magpie run`. |
 | `command` | `''` | Alternative raw Magpie command (mutually exclusive with `recipe`). |
 | `vars` | `''` | Multiline `KEY=value` overrides passed as `--var KEY=value`. |

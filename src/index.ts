@@ -80,7 +80,7 @@ function formatDiffBody(targetLabel: string, result: RunResult, secrets: string[
 
 export async function run(): Promise<void> {
   try {
-    const version = core.getInput('version').trim() || 'v0.5.0';
+    const version = core.getInput('version').trim() || 'v0.8.0';
     const recipe = core.getInput('recipe').trim();
     const command = core.getInput('command').trim();
     const vars = core.getInput('vars');
