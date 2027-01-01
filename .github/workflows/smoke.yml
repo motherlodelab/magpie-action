@@ -40,7 +40,7 @@ jobs:
         env:
           MAGPIE_ALLOW_FILE: '1'
         with:
-          version: v0.5.0
+          version: v0.8.0
           recipe: examples/fixture/recipe.magpie.yaml
           vars: |
             URL=file://${{ github.workspace }}/examples/fixture/page.html
